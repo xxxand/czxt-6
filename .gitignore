@@ -1,3 +1,4 @@
 fs
 *.o
 *.img
+git_log.txt
