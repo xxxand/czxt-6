@@ -1,5 +1,5 @@
 CC     ?= gcc
-CFLAGS ?= -Wall -Wextra -std=gnu99 -O2
+CFLAGS ?= -Wall -Wextra -std=c23 -O2
 
 OBJS = main.o fs.o io.o
 
