@@ -2,13 +2,13 @@
 
 #include <string.h>
 
-/* On-disk file descriptor. len == -1 marks a free descriptor. */
+/* 磁盘上的文件描述符。len == -1 表示该描述符空闲。 */
 struct desc {
     int len;
-    int blk[MAX_BLOCKS]; /* 0 = not allocated (block 0 is always reserved) */
+    int blk[MAX_BLOCKS]; /* 0 = 未分配（0 号块始终保留） */
 };
 
-/* On-disk directory entry. */
+/* 磁盘上的目录项。 */
 struct dirent {
     char name[NAME_MAX_LEN + 1];
     int desc;
@@ -18,14 +18,14 @@ struct oft_entry {
     int in_use;
     int desc;
     int pos;
-    int cur_lb; /* logical block held in buf, -1 if none */
+    int cur_lb; /* buf 中缓存的是哪个逻辑块，-1 表示没有 */
     int dirty;
     char buf[B];
 };
 
 static struct oft_entry oft[OFT_SIZE];
 
-/* ---------- bitmap ---------- */
+/* ---------- 位图 ---------- */
 
 static int bit_get(int blk) {
     char buf[B];
@@ -62,7 +62,7 @@ static void free_block(int blk) {
     if (blk >= K && blk < L) bit_set(blk, 0);
 }
 
-/* ---------- descriptors ---------- */
+/* ---------- 描述符 ---------- */
 
 static void get_desc(int idx, struct desc* d) {
     char buf[B];
@@ -89,7 +89,7 @@ static void release_tail(struct desc* d) {
     }
 }
 
-/* ---------- unbuffered access, used for the directory file ---------- */
+/* ---------- 无缓冲访问，用于目录文件 ---------- */
 
 static int raw_read(const struct desc* d, int pos, char* dst, int n) {
     char buf[B];
@@ -132,7 +132,7 @@ static int raw_write(struct desc* d, int pos, const char* src, int n) {
     return done;
 }
 
-/* ---------- directory ---------- */
+/* ---------- 目录 ---------- */
 
 static int dir_count(const struct desc* dir) { return dir->len / (int)sizeof(struct dirent); }
 
@@ -140,7 +140,7 @@ static int dir_get(const struct desc* dir, int i, struct dirent* e) {
     return raw_read(dir, i * (int)sizeof(*e), (char*)e, sizeof(*e));
 }
 
-/* Returns the entry position or -1. */
+/* 返回目录项位置，找不到时返回 -1。 */
 static int dir_find(const struct desc* dir, const char* name, struct dirent* out) {
     struct dirent e;
     int n = dir_count(dir);
@@ -165,7 +165,7 @@ static int is_open(int desc) {
     return 0;
 }
 
-/* ---------- setup and persistence ---------- */
+/* ---------- 初始化与持久化 ---------- */
 
 void fs_format(void) {
     struct desc d;
@@ -178,7 +178,7 @@ void fs_format(void) {
     memset(&d, 0, sizeof(d));
     d.len = -1;
     for (int i = 1; i < NUM_DESC; i++) put_desc(i, &d);
-    d.len = 0; /* descriptor 0: the directory */
+    d.len = 0; /* 0 号描述符：目录文件 */
     put_desc(0, &d);
 }
 
@@ -194,7 +194,7 @@ int fs_load(const char* path) {
     return FS_OK;
 }
 
-/* ---------- create / destroy ---------- */
+/* ---------- 创建 / 销毁 ---------- */
 
 int fs_create(const char* name) {
     struct desc dir, nd;
@@ -244,7 +244,7 @@ int fs_destroy(const char* name) {
     fd.len = -1;
     put_desc(e.desc, &fd);
 
-    /* keep the directory dense: move the last entry into the hole */
+    /* 保持目录紧凑：把最后一项移到空缺处 */
     int last_pos = dir_count(&dir) - 1;
     if (pos != last_pos) {
         dir_get(&dir, last_pos, &last);
@@ -256,7 +256,7 @@ int fs_destroy(const char* name) {
     return FS_OK;
 }
 
-/* ---------- open file table ---------- */
+/* ---------- 打开文件表 ---------- */
 
 static int flush_buf(struct oft_entry* e, const struct desc* d) {
     if (e->dirty && e->cur_lb >= 0) {
@@ -266,7 +266,7 @@ static int flush_buf(struct oft_entry* e, const struct desc* d) {
     return FS_OK;
 }
 
-/* Makes logical block lb the buffered one, allocating it if needed. */
+/* 把逻辑块 lb 设为缓冲区中的块，必要时为其分配磁盘块。 */
 static int load_buf(struct oft_entry* e, struct desc* d, int lb, int allocate) {
     int rc;
     if (e->cur_lb == lb) return FS_OK;

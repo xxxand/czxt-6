@@ -1,6 +1,6 @@
 #!/bin/sh
-# Drives the shell program with scripted input and checks its output.
-# usage: sh tests/run_tests.sh ./fs
+# 用脚本化的输入驱动 shell 程序并检查其输出。
+# 用法：sh tests/run_tests.sh ./fs
 
 FS=${1:-./fs}
 IMG=$(mktemp)
@@ -8,7 +8,7 @@ trap 'rm -f "$IMG"' EXIT
 pass=0
 fail=0
 
-# run <name> <expected-substring> <commands...>
+# run <名称> <期望的子串> <命令...>
 run() {
     name=$1
     expect=$2

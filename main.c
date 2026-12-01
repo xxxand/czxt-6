@@ -32,7 +32,7 @@ static char* skip_ws(char* s) {
     return s;
 }
 
-/* Cuts the next whitespace-delimited token off *s; returns NULL if none. */
+/* 从 *s 中切出下一个以空白分隔的 token，没有则返回 NULL。 */
 static char* next_token(char** s) {
     char* start = skip_ws(*s);
     char* end = start;

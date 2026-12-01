@@ -1,8 +1,8 @@
 #ifndef IO_H
 #define IO_H
 
-#define B 512  /* block size in bytes */
-#define L 1024 /* number of logical blocks */
+#define B 512  /* 块大小（字节） */
+#define L 1024 /* 逻辑块数量 */
 
 int read_block(int i, char* p);
 int write_block(int i, char* p);

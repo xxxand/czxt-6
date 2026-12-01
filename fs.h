@@ -3,17 +3,17 @@
 
 #include "io.h"
 
-#define MAX_BLOCKS 3                          /* data blocks per file */
-#define DESC_BLOCKS 3                         /* blocks holding descriptors */
-#define BITMAP_BLOCKS (((L / 8) + B - 1) / B) /* blocks holding the bitmap */
-#define K (BITMAP_BLOCKS + DESC_BLOCKS)       /* reserved blocks */
+#define MAX_BLOCKS 3                          /* 每个文件的数据块数 */
+#define DESC_BLOCKS 3                         /* 存放描述符的块数 */
+#define BITMAP_BLOCKS (((L / 8) + B - 1) / B) /* 存放位图的块数 */
+#define K (BITMAP_BLOCKS + DESC_BLOCKS)       /* 保留块数 */
 #define DESC_SIZE ((int)sizeof(int) * (1 + MAX_BLOCKS))
 #define DESC_PER_BLOCK (B / DESC_SIZE)
 #define NUM_DESC (DESC_BLOCKS * DESC_PER_BLOCK)
 #define MAX_FILE_SIZE (MAX_BLOCKS * B)
 
-#define NAME_MAX_LEN 11 /* file name length, excluding the terminator */
-#define OFT_SIZE 16     /* open file table entries */
+#define NAME_MAX_LEN 11 /* 文件名最大长度，不含结尾符 */
+#define OFT_SIZE 16     /* 打开文件表项数 */
 
 enum {
     FS_OK = 0,
