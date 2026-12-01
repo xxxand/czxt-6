@@ -37,18 +37,18 @@ struct fs_dirinfo {
 };
 
 void fs_format(void);
-int fs_save(const char *path);
-int fs_load(const char *path);
+int fs_save(const char* path);
+int fs_load(const char* path);
 
-int fs_create(const char *name);
-int fs_destroy(const char *name);
-int fs_open(const char *name);
+int fs_create(const char* name);
+int fs_destroy(const char* name);
+int fs_open(const char* name);
 int fs_close(int index);
-int fs_read(int index, char *mem_area, int count);
-int fs_write(int index, const char *mem_area, int count);
+int fs_read(int index, char* mem_area, int count);
+int fs_write(int index, const char* mem_area, int count);
 int fs_lseek(int index, int pos);
-int fs_directory(struct fs_dirinfo *out, int max);
+int fs_directory(struct fs_dirinfo* out, int max);
 
-const char *fs_strerror(int err);
+const char* fs_strerror(int err);
 
 #endif
